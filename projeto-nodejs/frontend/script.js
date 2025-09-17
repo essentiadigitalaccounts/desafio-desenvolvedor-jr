@@ -2,7 +2,7 @@ const API_URL = 'http://localhost:3000/api';
 
 document.addEventListener('DOMContentLoaded', loadTasks);
 
-document.getElementById('taskInput').addEventListener('keypress', function(e) {
+document.getElementById('taskInput').addEventListener('keypress', function (e) {
     if (e.key === 'Enter') {
         addTask();
     }
@@ -22,12 +22,12 @@ async function loadTasks() {
 async function addTask() {
     const taskInput = document.getElementById('taskInput');
     const title = taskInput.value.trim();
-    
+
     if (!title) {
         alert('Digite uma tarefa!');
         return;
     }
-    
+
     try {
         const response = await fetch(`${API_URL}/tasks`, {
             method: 'POST',
@@ -36,7 +36,7 @@ async function addTask() {
             },
             body: JSON.stringify({ title })
         });
-        
+
         if (response.ok) {
             taskInput.value = '';
             loadTasks();
@@ -55,7 +55,7 @@ async function toggleTask(id, completed) {
             },
             body: JSON.stringify({ completed: !completed })
         });
-        
+
         if (response.ok) {
             loadTasks();
         }
@@ -66,12 +66,12 @@ async function toggleTask(id, completed) {
 
 async function deleteTask(id) {
     if (!confirm('Excluir esta tarefa?')) return;
-    
+
     try {
         const response = await fetch(`${API_URL}/tasks/${id}`, {
             method: 'DELETE'
         });
-        
+
         if (response.ok) {
             loadTasks();
         }
@@ -82,12 +82,12 @@ async function deleteTask(id) {
 
 function displayTasks(tasks) {
     const tasksList = document.getElementById('tasksList');
-    
+
     if (tasks.length === 0) {
         tasksList.innerHTML = '<li style="text-align: center; color: #666;">Nenhuma tarefa</li>';
         return;
     }
-    
+
     tasksList.innerHTML = tasks.map(task => `
         <li class="task-item ${task.completed ? 'completed' : ''}">
             <input type="checkbox" 
