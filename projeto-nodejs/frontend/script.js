@@ -1,5 +1,15 @@
 const API_URL = 'http://localhost:3000/api';
 
+function showMessage(text, type = 'error') {
+    const messageDiv = document.getElementById('message');
+    messageDiv.textContent = text;
+    messageDiv.className = `message ${type}`;
+    setTimeout(() => {
+        messageDiv.textContent = '';
+        messageDiv.className = 'message';
+    }, 4000);
+}
+
 document.addEventListener('DOMContentLoaded', loadTasks);
 
 document.getElementById('taskInput').addEventListener('keypress', function (e) {
@@ -15,7 +25,7 @@ async function loadTasks() {
         displayTasks(tasks);
     } catch (error) {
         console.error('Erro ao carregar tarefas:', error);
-        alert('Erro ao carregar tarefas. Verifique se o servidor está rodando.');
+        showMessage('Erro ao carregar tarefas. Verifique se o servidor está rodando.', 'error');
     }
 }
 
@@ -24,7 +34,7 @@ async function addTask() {
     const title = taskInput.value.trim();
 
     if (!title) {
-        alert('Digite uma tarefa!');
+        showMessage('Digite uma tarefa!', 'error');
         return;
     }
 
@@ -39,10 +49,13 @@ async function addTask() {
 
         if (response.ok) {
             taskInput.value = '';
+            showMessage('Tarefa adicionada com sucesso!', 'success');
             loadTasks();
+        } else {
+            showMessage('Erro ao adicionar tarefa', 'error');
         }
     } catch (error) {
-        alert('Erro ao adicionar tarefa');
+        showMessage('Erro ao adicionar tarefa', 'error');
     }
 }
 
@@ -57,50 +70,35 @@ async function toggleTask(id, completed) {
         });
 
         if (response.ok) {
+            showMessage('Tarefa atualizada!', 'success');
             loadTasks();
+        } else {
+            showMessage('Erro ao atualizar tarefa', 'error');
         }
     } catch (error) {
-        alert('Erro ao atualizar tarefa');
+        showMessage('Erro ao atualizar tarefa', 'error');
     }
 }
 
 async function deleteTask(id) {
-    if (!confirm('Excluir esta tarefa?')) return;
-
     try {
         const response = await fetch(`${API_URL}/tasks/${id}`, {
             method: 'DELETE'
         });
 
         if (response.ok) {
+            showMessage('Tarefa excluída!', 'success');
             loadTasks();
+        } else {
+            showMessage('Erro ao excluir tarefa', 'error');
         }
     } catch (error) {
-        alert('Erro ao excluir tarefa');
+        showMessage('Erro ao excluir tarefa', 'error');
     }
 }
 
 async function editTask(id, currentTitle) {
-    const newTitle = prompt('Editar tarefa:', currentTitle);
-    if (!newTitle || newTitle.trim() === currentTitle) return;
-
-    try {
-        const response = await fetch(`${API_URL}/tasks/${id}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ title: newTitle.trim() })
-        });
-
-        if (response.ok) {
-            loadTasks();
-        } else {
-            alert('Erro ao editar tarefa');
-        }
-    } catch (error) {
-        alert('Erro ao editar tarefa');
-    }
+    return;
 }
 
 function startEditTask(id, currentTitle) {
@@ -139,6 +137,7 @@ function startEditTask(id, currentTitle) {
 
 async function saveEditTask(id, newTitle) {
     if (!newTitle) {
+        showMessage('O título da tarefa não pode ser vazio!', 'error');
         loadTasks();
         return;
     }
@@ -153,16 +152,19 @@ async function saveEditTask(id, newTitle) {
             body: JSON.stringify({ title: newTitle })
         });
         if (response.ok) {
+            showMessage('Tarefa editada com sucesso!', 'success');
             loadTasks();
         } else {
-            alert('Erro ao editar tarefa');
+            showMessage('Erro ao editar tarefa', 'error');
         }
     } catch {
-        alert('Erro ao editar tarefa');
+        showMessage('Erro ao editar tarefa', 'error');
     }
 }
 
 function cancelEditTask(id, originalTitle) {
+    const li = document.querySelector(`li[data-id="${id}"]`);
+    if (li) li.classList.remove('editing');
     loadTasks();
 }
 

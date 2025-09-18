@@ -120,3 +120,25 @@ button:hover {
 .task-item.editing input[type="checkbox"] {
     display: none;
 }
+
+.message {
+    min-height: 24px;
+    margin-bottom: 16px;
+    text-align: center;
+    font-size: 1rem;
+    transition: color 0.2s, background 0.2s;
+}
+
+.message.error {
+    color: #fff;
+    background: #dc3545;
+    border-radius: 4px;
+    padding: 8px;
+}
+
+.message.success {
+    color: #fff;
+    background: #28a745;
+    border-radius: 4px;
+    padding: 8px;
+}
