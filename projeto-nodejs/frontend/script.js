@@ -95,6 +95,9 @@ function displayTasks(tasks) {
                 onchange="toggleTask(${task.id}, ${task.completed})">
             <span class="task-text">${task.title}</span>
             <div class="task-actions">
+                <button class="btn-edit btn-small" onclick="editTask(${task.id}, '${task.title.replace(/'/g, "\\'")}')">
+                    Editar
+                </button>
                 <button class="btn-danger btn-small" onclick="deleteTask(${task.id})">
                     Excluir
                 </button>
