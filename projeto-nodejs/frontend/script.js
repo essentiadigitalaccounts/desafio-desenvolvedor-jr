@@ -91,8 +91,8 @@ function displayTasks(tasks) {
     tasksList.innerHTML = tasks.map(task => `
         <li class="task-item ${task.completed ? 'completed' : ''}">
             <input type="checkbox" 
-                   ${task.completed ? 'checked' : ''} 
-                   onchange="toggleTask(${task.id}, ${task.completed})">
+                ${task.completed ? 'checked' : ''} 
+                onchange="toggleTask(${task.id}, ${task.completed})">
             <span class="task-text">${task.title}</span>
             <div class="task-actions">
                 <button class="btn-danger btn-small" onclick="deleteTask(${task.id})">
