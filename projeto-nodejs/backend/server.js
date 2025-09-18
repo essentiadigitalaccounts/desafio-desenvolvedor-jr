@@ -19,7 +19,16 @@ if (!fs.existsSync(DATA_FILE)) {
 app.get('/api/tasks', (req, res) => {
     try {
         const data = fs.readFileSync(DATA_FILE, 'utf8');
-        const tasks = JSON.parse(data);
+        let tasks = JSON.parse(data);
+
+        const priorityOrder = { urgente: 1, normal: 2, baixa: 3 };
+
+        tasks.sort((a, b) => {
+            const pa = priorityOrder[a.priority] || 2;
+            const pb = priorityOrder[b.priority] || 2;
+            return pa - pb;
+        });
+
         res.json(tasks);
     } catch (error) {
         res.status(500).json({ error: 'Erro ao carregar tarefas' });
