@@ -105,6 +105,7 @@ async function editTask(id, currentTitle) {
 
 function startEditTask(id, currentTitle) {
     const li = document.querySelector(`li[data-id="${id}"]`);
+    li.classList.add('editing');
     const span = li.querySelector('.task-text');
     const actions = li.querySelector('.task-actions');
 
@@ -134,8 +135,6 @@ function startEditTask(id, currentTitle) {
             cancelEditTask(id, currentTitle);
         }
     });
-    input.addEventListener('blur', function () {
-    });
 }
 
 async function saveEditTask(id, newTitle) {
@@ -143,6 +142,10 @@ async function saveEditTask(id, newTitle) {
         loadTasks();
         return;
     }
+
+    const li = document.querySelector(`li[data-id="${id}"]`);
+    if (li) li.classList.remove('editing');
+
     try {
         const response = await fetch(`${API_URL}/tasks/${id}`, {
             method: 'PUT',

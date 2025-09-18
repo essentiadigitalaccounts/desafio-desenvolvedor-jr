@@ -16,7 +16,7 @@ body {
     background: white;
     padding: 30px;
     border-radius: 10px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
 
 h1 {
@@ -99,4 +99,24 @@ button:hover {
 .empty-task {
     text-align: center;
     color: #666;
+}
+
+.edit-input {
+    padding: 6px 10px;
+    font-size: 1rem;
+    border: 2px solid #bbb;
+    border-radius: 4px;
+    outline: none;
+    margin-right: 8px;
+    box-sizing: border-box;
+    width: 90%;
+}
+
+.edit-input:focus {
+    border-color: #333;
+    background: #f4f8ff;
+}
+
+.task-item.editing input[type="checkbox"] {
+    display: none;
 }
