@@ -10,7 +10,23 @@ function showMessage(text, type = 'error') {
     }, 4000);
 }
 
-document.addEventListener('DOMContentLoaded', loadTasks);
+document.addEventListener('DOMContentLoaded', () => {
+    loadTasks();
+
+    const prioritySelect = document.getElementById('prioritySelect');
+    function updateSelectColor() {
+        prioritySelect.classList.remove('select-urgente', 'select-normal', 'select-baixa');
+        if (prioritySelect.value === 'urgente') {
+            prioritySelect.classList.add('select-urgente');
+        } else if (prioritySelect.value === 'normal') {
+            prioritySelect.classList.add('select-normal');
+        } else if (prioritySelect.value === 'baixa') {
+            prioritySelect.classList.add('select-baixa');
+        }
+    }
+    prioritySelect.addEventListener('change', updateSelectColor);
+    updateSelectColor(); 
+});
 
 document.getElementById('taskInput').addEventListener('keypress', function (e) {
     if (e.key === 'Enter') {
@@ -31,7 +47,9 @@ async function loadTasks() {
 
 async function addTask() {
     const taskInput = document.getElementById('taskInput');
+    const prioritySelect = document.getElementById('prioritySelect');
     const title = taskInput.value.trim();
+    const priority = prioritySelect.value;
 
     if (!title) {
         showMessage('Digite uma tarefa!', 'error');
@@ -39,16 +57,17 @@ async function addTask() {
     }
 
     try {
-        const response = await fetch(`${API_URL}/tasks`, {
+        const response = await fetch('http://localhost:3000/api/tasks', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ title })
+            body: JSON.stringify({ title, priority })
         });
 
         if (response.ok) {
             taskInput.value = '';
+            prioritySelect.value = 'normal';
             showMessage('Tarefa adicionada com sucesso!', 'success');
             loadTasks();
         } else {
@@ -177,7 +196,7 @@ function displayTasks(tasks) {
     }
 
     tasksList.innerHTML = tasks.map(task => `
-        <li class="task-item ${task.completed ? 'completed' : ''}" data-id="${task.id}">
+        <li class="task-item ${task.completed ? 'completed' : ''} ${task.priority || 'normal'}" data-id="${task.id}">
             <input type="checkbox" 
                 ${task.completed ? 'checked' : ''} 
                 onchange="toggleTask(${task.id}, ${task.completed})">

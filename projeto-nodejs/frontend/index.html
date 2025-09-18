@@ -13,9 +13,14 @@
         <h1>Gerenciador de Tarefas</h1>
 
         <div id="message" class="message"></div>
-        
+
         <div class="add-task">
             <input type="text" id="taskInput" placeholder="Digite uma nova tarefa...">
+            <select id="prioritySelect">
+                <option value="urgente" class="priority-option urgente">Urgente</option>
+                <option value="normal" class="priority-option normal" selected>Normal</option>
+                <option value="baixa" class="priority-option baixa">Baixa</option>
+            </select>
             <button onclick="addTask()">Adicionar</button>
         </div>
 

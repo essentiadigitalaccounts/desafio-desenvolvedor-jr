@@ -142,3 +142,49 @@ button:hover {
     border-radius: 4px;
     padding: 8px;
 }
+
+.task-priority {
+    font-weight: bold;
+    margin-left: 8px;
+}
+
+.task-item.urgente {
+    background-color: #f8d7da;
+}
+
+.task-item.normal {
+    background-color: #fff3cd;
+}
+
+.task-item.baixa {
+    background-color: #d4edda;
+}
+
+#prioritySelect{
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.priority-option.urgente {
+    background-color: #f8d7da;
+    color: #dc3545;
+}
+.priority-option.normal {
+    background-color: #fff3cd;
+    color: #ffc107;
+}
+.priority-option.baixa {
+    background-color: #d4edda;
+    color: #28a745;
+}
+
+.select-urgente {
+    background-color: #f8d7da !important;
+}
+.select-normal {
+    background-color: #fff3cd !important;
+}
+.select-baixa {
+    background-color: #d4edda !important;
+}

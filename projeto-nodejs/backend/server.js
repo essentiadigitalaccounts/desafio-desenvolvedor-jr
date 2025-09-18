@@ -29,19 +29,18 @@ app.get('/api/tasks', (req, res) => {
 // POST - Criar tarefa
 app.post('/api/tasks', (req, res) => {
     try {
-        const { title } = req.body;
-
+        const { title, priority } = req.body;
         if (!title) {
             return res.status(400).json({ error: 'Título é obrigatório' });
         }
-
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         const tasks = JSON.parse(data);
 
         const newTask = {
             id: Date.now(),
             title,
-            completed: false
+            completed: false,
+            priority: priority || 'normal'
         };
 
         tasks.push(newTask);
@@ -86,12 +85,12 @@ app.put('/api/tasks/:id', (req, res) => {
 // DELETE - Remover tarefa
 app.delete('/api/tasks/:id', (req, res) => {
     try {
-        const taskId = Number(req.params.id); 
+        const taskId = Number(req.params.id);
 
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         const tasks = JSON.parse(data);
 
-        const filteredTasks = tasks.filter(task => task.id !== taskId); 
+        const filteredTasks = tasks.filter(task => task.id !== taskId);
 
         if (filteredTasks.length === tasks.length) {
             return res.status(404).json({ error: 'Tarefa não encontrada' });
