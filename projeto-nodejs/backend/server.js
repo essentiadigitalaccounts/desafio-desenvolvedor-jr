@@ -56,19 +56,25 @@ app.post('/api/tasks', (req, res) => {
 // PUT - Atualizar tarefa
 app.put('/api/tasks/:id', (req, res) => {
     try {
-        const taskId = Number(req.params.id); 
-        const { completed } = req.body;
+        const taskId = Number(req.params.id);
+        const { completed, title } = req.body;
 
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         const tasks = JSON.parse(data);
 
-        const taskIndex = tasks.findIndex(task => task.id === taskId); 
+        const taskIndex = tasks.findIndex(task => task.id === taskId);
 
         if (taskIndex === -1) {
             return res.status(404).json({ error: 'Tarefa não encontrada' });
         }
 
-        tasks[taskIndex].completed = completed;
+        if (typeof completed !== 'undefined') {
+            tasks[taskIndex].completed = completed;
+        }
+        if (typeof title === 'string' && title.trim() !== '') {
+            tasks[taskIndex].title = title.trim();
+        }
+
         fs.writeFileSync(DATA_FILE, JSON.stringify(tasks, null, 2));
 
         res.json(tasks[taskIndex]);
