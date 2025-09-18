@@ -95,3 +95,8 @@ button:hover {
 .btn-danger:hover {
     background: #c82333;
 }
+
+.empty-task {
+    text-align: center;
+    color: #666;
+}

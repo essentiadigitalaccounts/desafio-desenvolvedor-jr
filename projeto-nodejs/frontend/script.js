@@ -84,7 +84,7 @@ function displayTasks(tasks) {
     const tasksList = document.getElementById('tasksList');
 
     if (tasks.length === 0) {
-        tasksList.innerHTML = '<li style="text-align: center; color: #666;">Nenhuma tarefa</li>';
+        tasksList.innerHTML = '<li class="empty-task">Nenhuma tarefa</li>';
         return;
     }
 
