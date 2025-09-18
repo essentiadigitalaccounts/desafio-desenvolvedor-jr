@@ -80,6 +80,29 @@ async function deleteTask(id) {
     }
 }
 
+async function editTask(id, currentTitle) {
+    const newTitle = prompt('Editar tarefa:', currentTitle);
+    if (!newTitle || newTitle.trim() === currentTitle) return;
+
+    try {
+        const response = await fetch(`${API_URL}/tasks/${id}`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ title: newTitle.trim() })
+        });
+
+        if (response.ok) {
+            loadTasks();
+        } else {
+            alert('Erro ao editar tarefa');
+        }
+    } catch (error) {
+        alert('Erro ao editar tarefa');
+    }
+}
+
 function displayTasks(tasks) {
     const tasksList = document.getElementById('tasksList');
 
