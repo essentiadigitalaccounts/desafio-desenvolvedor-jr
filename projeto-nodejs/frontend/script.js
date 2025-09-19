@@ -6,7 +6,7 @@ function showMessage(text, type = 'error') {
     toast.className = `toast ${type}`;
     toast.innerHTML = `
         <span>${text}</span>
-        <button class="close-toast" onclick="this.parentElement.remove()">×</button>
+        <button type="button" class="close-toast" onclick="this.parentElement.remove()">×</button>
     `;
     container.appendChild(toast);
 
@@ -76,13 +76,31 @@ async function addTask() {
             showMessage('Tarefa adicionada com sucesso!', 'success');
             taskInput.value = '';
             prioritySelect.value = 'normal';
-            await loadTasks();
+            const newTask = await response.json();
+            appendTaskToDOM(newTask);
         } else {
             showMessage('Erro ao adicionar tarefa', 'error');
         }
     } catch (error) {
         showMessage('Erro ao adicionar tarefa', 'error');
     }
+}
+
+function appendTaskToDOM(task) {
+    const tasksList = document.getElementById('tasksList');
+    const li = document.createElement('li');
+    li.className = `task-item ${task.completed ? 'completed' : ''} ${task.priority || 'normal'}`;
+    li.setAttribute('data-id', task.id);
+
+    li.innerHTML = `
+        <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${task.id}, ${task.completed})">
+        <span class="task-text">${task.title}</span>
+        <div class="task-actions">
+            <button type="button" class="btn-edit btn-small" onclick="startEditTask(${task.id}, '${task.title.replace(/'/g, "\\'")}')">Editar</button>
+            <button type="button" class="btn-danger btn-small" onclick="deleteTask(${task.id})">Excluir</button>
+        </div>
+    `;
+    tasksList.appendChild(li);
 }
 
 async function toggleTask(id, completed) {
@@ -96,8 +114,13 @@ async function toggleTask(id, completed) {
         });
 
         if (response.ok) {
-            await loadTasks();
-            showMessage('Tarefa atualizada!', 'success'); 
+            showMessage('Tarefa atualizada!', 'success');
+            const li = document.querySelector(`li[data-id="${id}"]`);
+            if (li) {
+                li.classList.toggle('completed');
+                const checkbox = li.querySelector('input[type="checkbox"]');
+                if (checkbox) checkbox.checked = !completed;
+            }
         } else {
             showMessage('Erro ao atualizar tarefa', 'error');
         }
@@ -113,8 +136,9 @@ async function deleteTask(id) {
         });
 
         if (response.ok) {
-            await loadTasks();
             showMessage('Tarefa excluída!', 'success');
+            const li = document.querySelector(`li[data-id="${id}"]`);
+            if (li) li.remove();
         } else {
             showMessage('Erro ao excluir tarefa', 'error');
         }
@@ -164,7 +188,6 @@ function startEditTask(id, currentTitle) {
 async function saveEditTask(id, newTitle) {
     if (!newTitle) {
         showMessage('O título da tarefa não pode ser vazio!', 'error');
-        loadTasks();
         return;
     }
 
@@ -178,15 +201,25 @@ async function saveEditTask(id, newTitle) {
             body: JSON.stringify({ title: newTitle })
         });
         if (response.ok) {
-            await loadTasks();
             showMessage('Tarefa editada com sucesso!', 'success');
+            const span = li.querySelector('.task-text');
+            if (span) span.textContent = newTitle;
+            const input = li.querySelector('.edit-input');
+            if (input) {
+                const newSpan = document.createElement('span');
+                newSpan.className = 'task-text';
+                newSpan.textContent = newTitle;
+                input.replaceWith(newSpan);
+            }
+            const actions = li.querySelector('.task-actions');
+            if (actions) actions.style.display = '';
         } else {
             showMessage('Erro ao editar tarefa', 'error');
         }
     } catch {
         showMessage('Erro ao editar tarefa', 'error');
     }
-}
+} 
 
 function cancelEditTask(id, originalTitle) {
     const li = document.querySelector(`li[data-id="${id}"]`);
@@ -209,10 +242,10 @@ function displayTasks(tasks) {
                 onchange="toggleTask(${task.id}, ${task.completed})">
             <span class="task-text">${task.title}</span>
             <div class="task-actions">
-                <button class="btn-edit btn-small" onclick="startEditTask(${task.id}, '${task.title.replace(/'/g, "\\'")}')">
+                <button type="button" class="btn-edit btn-small" onclick="startEditTask(${task.id}, '${task.title.replace(/'/g, "\\'")}')">
                     Editar
                 </button>
-                <button class="btn-danger btn-small" onclick="deleteTask(${task.id})">
+                <button type="button" class="btn-danger btn-small" onclick="deleteTask(${task.id})">
                     Excluir
                 </button>
             </div>
