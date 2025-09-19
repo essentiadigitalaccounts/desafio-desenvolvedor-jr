@@ -18,6 +18,8 @@ function showMessage(text, type = 'error') {
     }, timeout);
 }
 
+let allTasks = [];
+
 document.addEventListener('DOMContentLoaded', () => {
     loadTasks();
 
@@ -34,6 +36,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     prioritySelect.addEventListener('change', updateSelectColor);
     updateSelectColor();
+
+    const hideCompletedCheckbox = document.getElementById('hideCompletedCheckbox');
+    hideCompletedCheckbox.addEventListener('change', () => {
+        displayTasks(allTasks);
+    });
 });
 
 document.getElementById('taskInput').addEventListener('keypress', function (e) {
@@ -46,6 +53,7 @@ async function loadTasks() {
     try {
         const response = await fetch(`${API_URL}/tasks`);
         const tasks = await response.json();
+        allTasks = tasks; 
         displayTasks(tasks);
     } catch (error) {
         showMessage('Erro ao carregar tarefas', 'error');
@@ -77,7 +85,8 @@ async function addTask() {
             taskInput.value = '';
             prioritySelect.value = 'normal';
             const newTask = await response.json();
-            appendTaskToDOM(newTask);
+            allTasks.push(newTask); 
+            displayTasks(allTasks);
         } else {
             showMessage('Erro ao adicionar tarefa', 'error');
         }
@@ -115,12 +124,10 @@ async function toggleTask(id, completed) {
 
         if (response.ok) {
             showMessage('Tarefa atualizada!', 'success');
-            const li = document.querySelector(`li[data-id="${id}"]`);
-            if (li) {
-                li.classList.toggle('completed');
-                const checkbox = li.querySelector('input[type="checkbox"]');
-                if (checkbox) checkbox.checked = !completed;
-            }
+            allTasks = allTasks.map(task =>
+                task.id === id ? { ...task, completed: !completed } : task
+            );
+            displayTasks(allTasks);
         } else {
             showMessage('Erro ao atualizar tarefa', 'error');
         }
@@ -137,8 +144,8 @@ async function deleteTask(id) {
 
         if (response.ok) {
             showMessage('Tarefa excluída!', 'success');
-            const li = document.querySelector(`li[data-id="${id}"]`);
-            if (li) li.remove();
+            allTasks = allTasks.filter(task => task.id !== id);
+            displayTasks(allTasks);
         } else {
             showMessage('Erro ao excluir tarefa', 'error');
         }
@@ -202,17 +209,10 @@ async function saveEditTask(id, newTitle) {
         });
         if (response.ok) {
             showMessage('Tarefa editada com sucesso!', 'success');
-            const span = li.querySelector('.task-text');
-            if (span) span.textContent = newTitle;
-            const input = li.querySelector('.edit-input');
-            if (input) {
-                const newSpan = document.createElement('span');
-                newSpan.className = 'task-text';
-                newSpan.textContent = newTitle;
-                input.replaceWith(newSpan);
-            }
-            const actions = li.querySelector('.task-actions');
-            if (actions) actions.style.display = '';
+            allTasks = allTasks.map(task =>
+                task.id === id ? { ...task, title: newTitle } : task
+            );
+            displayTasks(allTasks);
         } else {
             showMessage('Erro ao editar tarefa', 'error');
         }
@@ -224,18 +224,24 @@ async function saveEditTask(id, newTitle) {
 function cancelEditTask(id, originalTitle) {
     const li = document.querySelector(`li[data-id="${id}"]`);
     if (li)
-        loadTasks();
+        displayTasks(allTasks);
 }
 
 function displayTasks(tasks) {
     const tasksList = document.getElementById('tasksList');
+    const hideCompleted = document.getElementById('hideCompletedCheckbox')?.checked;
 
-    if (tasks.length === 0) {
+    let filteredTasks = tasks;
+    if (hideCompleted) {
+        filteredTasks = tasks.filter(task => !task.completed);
+    }
+
+    if (filteredTasks.length === 0) {
         tasksList.innerHTML = `<li class="empty-task">Nenhuma tarefa cadastrada.</li>`;
         return;
     }
 
-    tasksList.innerHTML = tasks.map(task => `
+    tasksList.innerHTML = filteredTasks.map(task => `
         <li class="task-item ${task.completed ? 'completed' : ''} ${task.priority || 'normal'}" data-id="${task.id}">
             <input type="checkbox" 
                 ${task.completed ? 'checked' : ''} 
