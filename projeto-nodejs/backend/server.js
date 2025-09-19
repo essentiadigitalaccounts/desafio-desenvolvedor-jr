@@ -12,7 +12,12 @@ app.use(express.json());
 
 
 if (!fs.existsSync(DATA_FILE)) {
-    fs.writeFileSync(DATA_FILE, JSON.stringify([]));
+    try {
+        fs.writeFileSync(DATA_FILE, JSON.stringify([]));
+    } catch (err) {
+        console.error('Erro ao criar arquivo de tarefas:', err);
+        process.exit(1);
+    }
 }
 
 // GET - Listar tarefas
