@@ -1,6 +1,6 @@
 const API_URL = 'http://localhost:3000/api';
 
-function showMessage(text, type) {
+function showMessage(text, type = 'info') {
     if (!text) return;
     const container = document.getElementById('toast-container');
     if (!container) return;
@@ -19,10 +19,6 @@ function showMessage(text, type) {
     toast.appendChild(span);
     toast.appendChild(closeBtn);
     container.appendChild(toast);
-
-    setTimeout(() => {
-        toast.remove();
-    }, 3000);
 }
 
 
@@ -80,7 +76,7 @@ async function addTask() {
         return;
     }
 
-    let sucesso = false;
+    let sucesso;
 
     try {
         const response = await fetch(`${API_URL}/tasks`, {
@@ -106,7 +102,7 @@ async function addTask() {
 }
 
 async function toggleTask(id, completed) {
-    let sucesso = false;
+    let sucesso;
 
     try {
         const response = await fetch(`${API_URL}/tasks/${id}`, {
@@ -132,7 +128,7 @@ async function toggleTask(id, completed) {
 }
 
 async function deleteTask(id) {
-    let sucesso = false;
+    let sucesso;
 
     try {
         const response = await fetch(`${API_URL}/tasks/${id}`, {
@@ -193,7 +189,7 @@ async function saveEditTask(id, newTitle) {
         return;
     }
 
-    let sucesso = false;
+    let sucesso;
 
     try {
         const response = await fetch(`${API_URL}/tasks/${id}`, {
