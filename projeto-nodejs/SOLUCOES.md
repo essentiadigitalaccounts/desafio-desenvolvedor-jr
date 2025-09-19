@@ -262,4 +262,24 @@ li.textContent = 'Exemplo de tarefa';
 tasksList.appendChild(li);
 ```
 
-Todas as funções de renderização agora utilizam essa técnica para garantir uma experiência mais fluida ao usuário.
+*Todas as funções de renderização agora utilizam essa técnica para garantir uma experiência mais fluida ao usuário.*
+
+# Passo 12: Exibição Condicional do Checkbox "Ocultar tarefas finalizadas"
+
+## 1. Problema identificado
+
+- O checkbox "Ocultar tarefas finalizadas" era exibido mesmo quando não havia tarefas cadastradas, o que não faz sentido para o usuário.
+
+## 2. Solução aplicada
+
+- No frontend, a função `displayTasks` foi ajustada para mostrar o container do checkbox apenas quando há tarefas na lista.
+- Quando a lista de tarefas está vazia, o container do checkbox é ocultado usando `hideCompletedContainer.style.display = 'none'`.
+- Quando há tarefas, o container é exibido normalmente.
+
+## 3. Resultado
+
+- O checkbox "Ocultar tarefas finalizadas" só aparece quando há tarefas cadastradas, tornando a interface mais intuitiva e limpa.
+
+---
+
+*Essa melhoria garante que a opção de ocultar tarefas finalizadas só seja exibida quando relevante para o usuário.*

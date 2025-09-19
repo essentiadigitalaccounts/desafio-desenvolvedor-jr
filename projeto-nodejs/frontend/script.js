@@ -224,12 +224,19 @@ function cancelEditTask(id, originalTitle) {
 
 function displayTasks(tasks) {
     const tasksList = document.getElementById('tasksList');
+    const hideCompletedContainer = document.getElementById('hideCompletedContainer');
     tasksList.innerHTML = '';
 
     const hideCompleted = document.getElementById('hideCompletedCheckbox')?.checked;
     let filteredTasks = tasks;
     if (hideCompleted) {
         filteredTasks = tasks.filter(task => !task.completed);
+    }
+
+    if (tasks.length === 0) {
+        hideCompletedContainer.style.display = 'none';
+    } else {
+        hideCompletedContainer.style.display = '';
     }
 
     filteredTasks = filteredTasks.slice().sort((a, b) => a.completed - b.completed);
