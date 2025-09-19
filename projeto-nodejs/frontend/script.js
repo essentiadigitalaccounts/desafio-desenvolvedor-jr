@@ -1,13 +1,21 @@
 const API_URL = 'http://localhost:3000/api';
 
 function showMessage(text, type = 'error') {
-    const messageDiv = document.getElementById('message');
-    messageDiv.textContent = text;
-    messageDiv.className = `message ${type}`;
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `
+        <span>${text}</span>
+        <button class="close-toast" onclick="this.parentElement.remove()">×</button>
+    `;
+    container.appendChild(toast);
+
+    const timeout = 3000;
     setTimeout(() => {
-        messageDiv.textContent = '';
-        messageDiv.className = 'message';
-    }, 4000);
+        if (toast.parentElement === container) {
+            toast.remove();
+        }
+    }, timeout);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -25,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
     prioritySelect.addEventListener('change', updateSelectColor);
-    updateSelectColor(); 
+    updateSelectColor();
 });
 
 document.getElementById('taskInput').addEventListener('keypress', function (e) {
@@ -40,8 +48,7 @@ async function loadTasks() {
         const tasks = await response.json();
         displayTasks(tasks);
     } catch (error) {
-        console.error('Erro ao carregar tarefas:', error);
-        showMessage('Erro ao carregar tarefas. Verifique se o servidor está rodando.', 'error');
+        showMessage('Erro ao carregar tarefas', 'error');
     }
 }
 
@@ -57,7 +64,7 @@ async function addTask() {
     }
 
     try {
-        const response = await fetch('http://localhost:3000/api/tasks', {
+        const response = await fetch(`${API_URL}/tasks`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -66,10 +73,10 @@ async function addTask() {
         });
 
         if (response.ok) {
+            showMessage('Tarefa adicionada com sucesso!', 'success');
             taskInput.value = '';
             prioritySelect.value = 'normal';
-            showMessage('Tarefa adicionada com sucesso!', 'success');
-            loadTasks();
+            await loadTasks();
         } else {
             showMessage('Erro ao adicionar tarefa', 'error');
         }
@@ -89,8 +96,8 @@ async function toggleTask(id, completed) {
         });
 
         if (response.ok) {
-            showMessage('Tarefa atualizada!', 'success');
-            loadTasks();
+            await loadTasks();
+            showMessage('Tarefa atualizada!', 'success'); 
         } else {
             showMessage('Erro ao atualizar tarefa', 'error');
         }
@@ -106,8 +113,8 @@ async function deleteTask(id) {
         });
 
         if (response.ok) {
+            await loadTasks();
             showMessage('Tarefa excluída!', 'success');
-            loadTasks();
         } else {
             showMessage('Erro ao excluir tarefa', 'error');
         }
@@ -171,8 +178,8 @@ async function saveEditTask(id, newTitle) {
             body: JSON.stringify({ title: newTitle })
         });
         if (response.ok) {
+            await loadTasks();
             showMessage('Tarefa editada com sucesso!', 'success');
-            loadTasks();
         } else {
             showMessage('Erro ao editar tarefa', 'error');
         }
@@ -183,15 +190,15 @@ async function saveEditTask(id, newTitle) {
 
 function cancelEditTask(id, originalTitle) {
     const li = document.querySelector(`li[data-id="${id}"]`);
-    if (li) li.classList.remove('editing');
-    loadTasks();
+    if (li)
+        loadTasks();
 }
 
 function displayTasks(tasks) {
     const tasksList = document.getElementById('tasksList');
 
     if (tasks.length === 0) {
-        tasksList.innerHTML = '<li class="empty-task">Nenhuma tarefa</li>';
+        tasksList.innerHTML = `<li class="empty-task">Nenhuma tarefa cadastrada.</li>`;
         return;
     }
 
