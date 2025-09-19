@@ -2,12 +2,21 @@ const API_URL = 'http://localhost:3000/api';
 
 function showMessage(text, type = 'error') {
     const container = document.getElementById('toast-container');
+    if (!container) return;
     const toast = document.createElement('div');
     toast.className = `toast ${type}`;
-    toast.innerHTML = `
-        <span>${text}</span>
-        <button type="button" class="close-toast" onclick="this.parentElement.remove()">×</button>
-    `;
+
+    const span = document.createElement('span');
+    span.textContent = text;
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'close-toast';
+    closeBtn.textContent = '×';
+    closeBtn.onclick = () => toast.remove();
+
+    toast.appendChild(span);
+    toast.appendChild(closeBtn);
     container.appendChild(toast);
 
     const timeout = 3000;
@@ -81,35 +90,17 @@ async function addTask() {
         });
 
         if (response.ok) {
-            showMessage('Tarefa adicionada com sucesso!', 'success');
-            taskInput.value = '';
-            prioritySelect.value = 'normal';
             const newTask = await response.json();
             allTasks.push(newTask);
             displayTasks(allTasks);
+            taskInput.value = '';
+            showMessage('Tarefa adicionada com sucesso!', 'success');
         } else {
             showMessage('Erro ao adicionar tarefa', 'error');
         }
     } catch (error) {
         showMessage('Erro ao adicionar tarefa', 'error');
     }
-}
-
-function appendTaskToDOM(task) {
-    const tasksList = document.getElementById('tasksList');
-    const li = document.createElement('li');
-    li.className = `task-item ${task.completed ? 'completed' : ''} ${task.priority || 'normal'}`;
-    li.setAttribute('data-id', task.id);
-
-    li.innerHTML = `
-        <input type="checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTask(${task.id}, ${task.completed})">
-        <span class="task-text">${task.title}</span>
-        <div class="task-actions">
-            <button type="button" class="btn-edit btn-small" onclick="startEditTask(${task.id}, '${task.title.replace(/'/g, "\\'")}')">Editar</button>
-            <button type="button" class="btn-danger btn-small" onclick="deleteTask(${task.id})">Excluir</button>
-        </div>
-    `;
-    tasksList.appendChild(li);
 }
 
 async function toggleTask(id, completed) {
@@ -123,11 +114,11 @@ async function toggleTask(id, completed) {
         });
 
         if (response.ok) {
-            showMessage('Tarefa atualizada!', 'success');
             allTasks = allTasks.map(task =>
                 task.id === id ? { ...task, completed: !completed } : task
             );
             displayTasks(allTasks);
+            showMessage('Tarefa atualizada!', 'success');
         } else {
             showMessage('Erro ao atualizar tarefa', 'error');
         }
@@ -137,15 +128,15 @@ async function toggleTask(id, completed) {
 }
 
 async function deleteTask(id) {
+    showMessage('Excluindo tarefa...', 'info');
     try {
         const response = await fetch(`${API_URL}/tasks/${id}`, {
             method: 'DELETE'
         });
-
         if (response.ok) {
-            showMessage('Tarefa excluída!', 'success');
             allTasks = allTasks.filter(task => task.id !== id);
             displayTasks(allTasks);
+            showMessage('Tarefa excluída!', 'success');
         } else {
             showMessage('Erro ao excluir tarefa', 'error');
         }
@@ -154,12 +145,9 @@ async function deleteTask(id) {
     }
 }
 
-async function editTask(id, currentTitle) {
-    return;
-}
-
 function startEditTask(id, currentTitle) {
     const li = document.querySelector(`li[data-id="${id}"]`);
+    if (!li) return;
     li.classList.add('editing');
     const span = li.querySelector('.task-text');
     const actions = li.querySelector('.task-actions');
@@ -185,8 +173,7 @@ function startEditTask(id, currentTitle) {
     input.addEventListener('keydown', async function (e) {
         if (e.key === 'Enter') {
             await saveEditTask(id, input.value.trim());
-        }
-        if (e.key === 'Escape') {
+        } else if (e.key === 'Escape') {
             cancelEditTask(id, currentTitle);
         }
     });
@@ -194,54 +181,45 @@ function startEditTask(id, currentTitle) {
 
 async function saveEditTask(id, newTitle) {
     if (!newTitle) {
-        showMessage('O título da tarefa não pode ser vazio!', 'error');
+        showMessage('O título não pode ser vazio!', 'error');
         return;
     }
 
     const li = document.querySelector(`li[data-id="${id}"]`);
-    if (li) li.classList.remove('editing');
+    if (!li) return;
 
     try {
         const response = await fetch(`${API_URL}/tasks/${id}`, {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json'
+            },
             body: JSON.stringify({ title: newTitle })
         });
+
         if (response.ok) {
-            showMessage('Tarefa editada com sucesso!', 'success');
             allTasks = allTasks.map(task =>
                 task.id === id ? { ...task, title: newTitle } : task
             );
             displayTasks(allTasks);
+            showMessage('Tarefa editada!', 'success');
         } else {
             showMessage('Erro ao editar tarefa', 'error');
         }
-    } catch {
+    } catch (error) {
         showMessage('Erro ao editar tarefa', 'error');
     }
 }
 
 function cancelEditTask(id, originalTitle) {
-    const li = document.querySelector(`li[data-id="${id}"]`);
-    if (li)
-        displayTasks(allTasks);
-}
-
-function renderTasks(tasks) {
-    const tasksList = document.getElementById('tasksList');
-    tasksList.innerHTML = '';
-
-    const sortedTasks = tasks.slice().sort((a, b) => a.completed - b.completed);
-
-    sortedTasks.forEach(task => {
-        tasksList.appendChild(taskItem);
-    });
+    displayTasks(allTasks);
 }
 
 function displayTasks(tasks) {
     const tasksList = document.getElementById('tasksList');
-    const hideCompleted = document.getElementById('hideCompletedCheckbox')?.checked;
+    tasksList.innerHTML = ''; 
 
+    const hideCompleted = document.getElementById('hideCompletedCheckbox')?.checked;
     let filteredTasks = tasks;
     if (hideCompleted) {
         filteredTasks = tasks.filter(task => !task.completed);
@@ -250,24 +228,49 @@ function displayTasks(tasks) {
     filteredTasks = filteredTasks.slice().sort((a, b) => a.completed - b.completed);
 
     if (filteredTasks.length === 0) {
-        tasksList.innerHTML = `<li class="empty-task">Nenhuma tarefa cadastrada.</li>`;
+        const li = document.createElement('li');
+        li.className = 'empty-task';
+        li.textContent = 'Nenhuma tarefa cadastrada.';
+        tasksList.appendChild(li);
         return;
     }
 
-    tasksList.innerHTML = filteredTasks.map(task => `
-        <li class="task-item ${task.completed ? 'completed' : ''} ${task.priority || 'normal'}" data-id="${task.id}">
-            <input type="checkbox" 
-                ${task.completed ? 'checked' : ''} 
-                onchange="toggleTask(${task.id}, ${task.completed})">
-            <span class="task-text">${task.title}</span>
-            <div class="task-actions">
-                <button type="button" class="btn-edit btn-small" onclick="startEditTask(${task.id}, '${task.title.replace(/'/g, "\\'")}')">
-                    Editar
-                </button>
-                <button type="button" class="btn-danger btn-small" onclick="deleteTask(${task.id})">
-                    Excluir
-                </button>
-            </div>
-        </li>
-    `).join('');
+    filteredTasks.forEach(task => {
+        const li = document.createElement('li');
+        li.className = `task-item ${task.completed ? 'completed' : ''} ${task.priority || 'normal'}`;
+        li.setAttribute('data-id', task.id);
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.checked = task.completed;
+        checkbox.addEventListener('change', () => toggleTask(task.id, task.completed));
+
+        const span = document.createElement('span');
+        span.className = 'task-text';
+        span.textContent = task.title;
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'task-actions';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn-edit btn-small';
+        editBtn.textContent = 'Editar';
+        editBtn.onclick = () => startEditTask(task.id, task.title);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'btn-danger btn-small';
+        deleteBtn.textContent = 'Excluir';
+        deleteBtn.onclick = () => deleteTask(task.id);
+
+        actionsDiv.appendChild(editBtn);
+        actionsDiv.appendChild(deleteBtn);
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(actionsDiv);
+
+        tasksList.appendChild(li);
+    });
 }
