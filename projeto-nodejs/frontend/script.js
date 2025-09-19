@@ -53,7 +53,7 @@ async function loadTasks() {
     try {
         const response = await fetch(`${API_URL}/tasks`);
         const tasks = await response.json();
-        allTasks = tasks; 
+        allTasks = tasks;
         displayTasks(tasks);
     } catch (error) {
         showMessage('Erro ao carregar tarefas', 'error');
@@ -85,7 +85,7 @@ async function addTask() {
             taskInput.value = '';
             prioritySelect.value = 'normal';
             const newTask = await response.json();
-            allTasks.push(newTask); 
+            allTasks.push(newTask);
             displayTasks(allTasks);
         } else {
             showMessage('Erro ao adicionar tarefa', 'error');
@@ -219,12 +219,23 @@ async function saveEditTask(id, newTitle) {
     } catch {
         showMessage('Erro ao editar tarefa', 'error');
     }
-} 
+}
 
 function cancelEditTask(id, originalTitle) {
     const li = document.querySelector(`li[data-id="${id}"]`);
     if (li)
         displayTasks(allTasks);
+}
+
+function renderTasks(tasks) {
+    const tasksList = document.getElementById('tasksList');
+    tasksList.innerHTML = '';
+
+    const sortedTasks = tasks.slice().sort((a, b) => a.completed - b.completed);
+
+    sortedTasks.forEach(task => {
+        tasksList.appendChild(taskItem);
+    });
 }
 
 function displayTasks(tasks) {
@@ -235,6 +246,8 @@ function displayTasks(tasks) {
     if (hideCompleted) {
         filteredTasks = tasks.filter(task => !task.completed);
     }
+
+    filteredTasks = filteredTasks.slice().sort((a, b) => a.completed - b.completed);
 
     if (filteredTasks.length === 0) {
         tasksList.innerHTML = `<li class="empty-task">Nenhuma tarefa cadastrada.</li>`;
