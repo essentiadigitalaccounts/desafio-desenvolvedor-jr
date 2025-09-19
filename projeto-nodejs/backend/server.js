@@ -6,6 +6,7 @@ const cors = require('cors');
 const app = express();
 const PORT = 3000;
 const DATA_FILE = path.join(__dirname, 'tasks.json');
+const VALID_PRIORITIES = ['urgente', 'normal', 'baixa'];
 
 app.use(cors());
 app.use(express.json());
@@ -47,6 +48,9 @@ app.post('/api/tasks', (req, res) => {
         if (!title) {
             return res.status(400).json({ error: 'Título é obrigatório' });
         }
+        if (priority && !VALID_PRIORITIES.includes(priority)) {
+            return res.status(400).json({ error: 'Prioridade inválida' });
+        }
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         const tasks = JSON.parse(data);
 
@@ -70,7 +74,11 @@ app.post('/api/tasks', (req, res) => {
 app.put('/api/tasks/:id', (req, res) => {
     try {
         const taskId = Number(req.params.id);
-        const { completed, title } = req.body;
+        const { completed, title, priority } = req.body;
+
+        if (priority && !VALID_PRIORITIES.includes(priority)) {
+            return res.status(400).json({ error: 'Prioridade inválida' });
+        }
 
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         const tasks = JSON.parse(data);
@@ -86,6 +94,9 @@ app.put('/api/tasks/:id', (req, res) => {
         }
         if (typeof title === 'string' && title.trim() !== '') {
             tasks[taskIndex].title = title.trim();
+        }
+        if (priority) {
+            tasks[taskIndex].priority = priority;
         }
 
         fs.writeFileSync(DATA_FILE, JSON.stringify(tasks, null, 2));
