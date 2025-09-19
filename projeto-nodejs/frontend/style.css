@@ -10,6 +10,13 @@ body {
     padding: 20px;
 }
 
+#toast-container {
+    position: absolute;
+    top: 30px;
+    right: 30px;
+    z-index: 9999;
+}
+
 .container {
     max-width: 600px;
     margin: 0 auto;
@@ -133,7 +140,7 @@ button:hover {
     background-color: #d4edda;
 }
 
-#prioritySelect{
+#prioritySelect {
     padding: 10px;
     border: 1px solid #ddd;
     border-radius: 5px;
@@ -143,10 +150,12 @@ button:hover {
     background-color: #f8d7da;
     color: #dc3545;
 }
+
 .priority-option.normal {
     background-color: #fff3cd;
     color: #ffc107;
 }
+
 .priority-option.baixa {
     background-color: #d4edda;
     color: #28a745;
@@ -155,18 +164,13 @@ button:hover {
 .select-urgente {
     background-color: #f8d7da !important;
 }
+
 .select-normal {
     background-color: #fff3cd !important;
 }
+
 .select-baixa {
     background-color: #d4edda !important;
-}
-
-#toast-container {
-    position: fixed;
-    top: 30px;
-    right: 30px;
-    z-index: 9999;
 }
 
 .toast {
@@ -178,8 +182,7 @@ button:hover {
     border-radius: 6px;
     color: #fff;
     font-size: 1rem;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    animation: fadeIn 0.3s;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .toast.success {
@@ -199,10 +202,6 @@ button:hover {
     cursor: pointer;
 }
 
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-20px);}
-    to { opacity: 1; transform: translateY(0);}
-}
 
 .checkbox-container {
     font-size: 1rem;
