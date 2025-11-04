@@ -10,10 +10,10 @@ const DATA_FILE = path.join(__dirname, 'tasks.json');
 app.use(cors());
 app.use(express.json());
 
-
-// if (!fs.existsSync(DATA_FILE)) {
-//     fs.writeFileSync(DATA_FILE, JSON.stringify([]));
-// }
+//Inicializar arquivo de dados caso ele não exista
+if (!fs.existsSync(DATA_FILE)) {
+    fs.writeFileSync(DATA_FILE, JSON.stringify([]));
+}
 
 // GET - Listar tarefas
 app.get('/api/tasks', (req, res) => {
@@ -56,7 +56,7 @@ app.post('/api/tasks', (req, res) => {
 // PUT - Atualizar tarefa
 app.put('/api/tasks/:id', (req, res) => {
     try {
-        const taskId = req.params.id;
+        const taskId = parseInt(req.params.id);
         const { completed } = req.body;
         
         const data = fs.readFileSync(DATA_FILE, 'utf8');
@@ -80,7 +80,7 @@ app.put('/api/tasks/:id', (req, res) => {
 // DELETE - Remover tarefa
 app.delete('/api/tasks/:id', (req, res) => {
     try {
-        const taskId = req.params.id;
+        const taskId = parseInt(req.params.id);
         
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         const tasks = JSON.parse(data);
