@@ -35,6 +35,59 @@ A solução aplicada foi ajustar o `.gitignore`, mantendo a regra `*.json` mas a
 !package-lock.json
 
 
+## BUG 3 — GET /api/tasks retorna 500 em ambiente limpo
+
+Identificação:
+Ao abrir o frontend em http://localhost:8080, a chamada inicial GET http://localhost:3000/api/tasks falha com 500 (print no console do navegador). O back-end está rodando, mas responde erro.
+
+Causa raiz:
+O `server.js` tenta ler o arquivo de persistência (`tasks.json`) com fs.readFileSync, porém o arquivo não existe na primeira execução. A lógica de criação automática do arquivo está comentada.
+
+Evidência:
+Erro 500 no GET /api/tasks logo ao carregar o front. Ambiente sem `tasks.json`.
+
+Solução proposta:
+Garantir criação e leitura seguras do arquivo antes de responder:
+- Se `tasks.json` não existir, criar com `[]`.
+- Se a leitura falhar ou JSON estiver vazio/corrompido, retornar `[]` ao invés de 500.
+
+Plano de validação:
+1) GET /api/tasks → deve retornar 200 com `[]`.
+2) POST /api/tasks (válido) → deve criar a primeira tarefa e o `tasks.json`.
+3) Novo GET /api/tasks → deve retornar 200 com a lista contendo a tarefa criada.
+
+## 🐛 BUG 4 — Erro “Cannot set headers after they are sent to the client” no backend
+
+### Identificação
+Durante os testes após a correção do BUG 3, o terminal do backend passou a exibir o erro:
+
+**Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client**
+
+Esse erro surgia ao realizar chamadas consecutivas de `POST /api/tasks` seguidas por `GET /api/tasks`.
+
+### Causa Raiz
+O Express tentava enviar duas respostas para a mesma requisição.  
+Isso acontecia porque o bloco `try` enviava `res.json()` e, caso uma exceção ocorresse logo depois (como leitura incorreta do arquivo), o `catch` também tentava responder, gerando conflito de headers.  
+Além disso, faltavam `return` após os `res.status()` e `res.json()` — o que permitia o fluxo seguir e causar duplicidade de resposta.
+
+### Solução Aplicada
+- Adicionadas funções auxiliares `ensureDataFile()` e `readTasksSafe()` para inicializar e ler o arquivo `tasks.json` com segurança;  
+- Inseridos `return` em todos os `res.*` dos métodos para encerrar corretamente o fluxo;  
+- Implementado fallback para recriar o arquivo se corrompido, garantindo estabilidade nas próximas execuções.
+
+### Validação
+- Teste `GET /api/tasks` → retornou `200 OK` com lista de tarefas;  
+- Teste `POST /api/tasks` → retornou `201 Created` com a nova tarefa;  
+- Backend deixou de exibir o erro `ERR_HTTP_HEADERS_SENT` mesmo após múltiplas requisições seguidas;  
+- Frontend deixou de apresentar alerta de falha e passou a carregar normalmente as tarefas.
+
+### Resultados
+Ambiente estável e consistente. A API agora lida corretamente com a inicialização de dados e não apresenta duplicidade de resposta no servidor.
+
+
+
+
+
 
 
 

@@ -10,49 +10,52 @@ const DATA_FILE = path.join(__dirname, 'tasks.json');
 app.use(cors());
 app.use(express.json());
 
+function ensureDataFile() {
+  if (!fs.existsSync(DATA_FILE)) {
+    fs.writeFileSync(DATA_FILE, JSON.stringify([]));
+  }
+}
 
-// if (!fs.existsSync(DATA_FILE)) {
-//     fs.writeFileSync(DATA_FILE, JSON.stringify([]));
-// }
+function readTasksSafe() {
+  ensureDataFile();
+  const raw = fs.readFileSync(DATA_FILE, 'utf8');
+  try {
+    return JSON.parse(raw || '[]');
+  } catch (e) {
+    // se corromper, reseta e segue com []
+    fs.writeFileSync(DATA_FILE, JSON.stringify([]));
+    return [];
+  }
+}
 
 // GET - Listar tarefas
 app.get('/api/tasks', (req, res) => {
-    try {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
-        const tasks = JSON.parse(data);
-        res.json(tasks);
-    } catch (error) {
-        res.status(500).json({ error: 'Erro ao carregar tarefas' });
-    }
+  try {
+    const tasks = readTasksSafe();
+    return res.json(tasks);            // <- return para encerrar
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: 'Erro ao carregar tarefas' });
+  }
 });
 
 // POST - Criar tarefa
 app.post('/api/tasks', (req, res) => {
-    try {
-        const { title } = req.body;
-        
-        if (!title) {
-            return res.status(400).json({ error: 'Título é obrigatório' });
-        }
-
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
-        const tasks = JSON.parse(data);
-        
-        const newTask = {
-            id: Date.now(),
-            title,
-            completed: false
-        };
-        
-        tasks.push(newTask);
-        fs.writeFileSync(DATA_FILE, JSON.stringify(tasks, null, 2));
-        
-        res.status(201).json(newTask);
-    } catch (error) {
-        res.status(500).json({ error: 'Erro ao criar tarefa' });
+  try {
+    const { title } = req.body;
+    if (!title || !String(title).trim()) {
+      return res.status(400).json({ error: 'Título é obrigatório' });
     }
+    const tasks = readTasksSafe();
+    const newTask = { id: Date.now(), title: String(title).trim(), completed: false };
+    tasks.push(newTask);
+    fs.writeFileSync(DATA_FILE, JSON.stringify(tasks, null, 2));
+    return res.status(201).json(newTask);   // <- return
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: 'Erro ao criar tarefa' });
+  }
 });
-
 // PUT - Atualizar tarefa
 app.put('/api/tasks/:id', (req, res) => {
     try {
