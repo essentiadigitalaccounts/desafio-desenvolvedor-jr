@@ -85,7 +85,34 @@ Além disso, faltavam `return` após os `res.status()` e `res.json()` — o que 
 Ambiente estável e consistente. A API agora lida corretamente com a inicialização de dados e não apresenta duplicidade de resposta no servidor.
 
 
+## 🐛 BUG 5 — DELETE /api/tasks/:id retorna 404 e ausência de logs no backend
 
+### Identificação
+Durante os testes no Postman e no frontend, ao clicar no botão **Excluir**, a API retornava **404 Not Found** mesmo com o ID existente.  
+Durante a investigação, percebeu-se também que o backend **não exibia logs de requisições ou erros no terminal**, dificultando o rastreamento do problema.
+
+### Causa Raiz
+1. O `id` salvo nas tarefas é do tipo **number** (gerado com `Date.now()`), enquanto `req.params.id` chega como **string**.  
+   A comparação `task.id !== taskId` nunca era verdadeira, o que fazia o filtro não remover nenhuma tarefa e a API retornar 404.  
+2. A ausência de logs impossibilitava saber qual endpoint estava sendo chamado e qual ID estava sendo processado.
+
+### Solução Aplicada
+- Conversão explícita do parâmetro de rota:  
+  `const taskId = Number(req.params.id);`
+- Validação do tipo (`Number.isNaN(taskId)` → 400 se inválido);  
+- Comparação corrigida para igualdade numérica (`task.id !== taskId`);  
+- Escrita segura do arquivo `tasks.json` após exclusão bem-sucedida;  
+- Implementado **middleware de log básico** para registrar cada requisição:  
+  ```js
+  app.use((req, res, next) => {
+    console.log(`[${new Date().toISOString()}] ${req.method} ${req.url}`);
+    next();
+  });
+
+Adicionados logs de erro nos blocos catch:
+
+### console.error('Erro ao remover tarefa:', error);
+ 
 
 
 
