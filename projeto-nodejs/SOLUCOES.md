@@ -173,6 +173,87 @@ UX mais fluida e profissional: removemos `alert()` intrusivo, padronizamos o tra
 
 
 
+## ✨ MELHORIAS (Frontend) — Busca, Ocultar Concluídas, Contador de Pendentes e Confirmação de Exclusão
+
+### 🔎 Busca por título (client-side)
+**Identificação**  
+Faltava uma forma rápida de localizar tarefas já cadastradas.
+
+**Solução aplicada**  
+- Campo de **busca** no topo (filtro local por `title`, case-insensitive);  
+- Aplicação com **debounce** para evitar re-render excessivo;  
+- Funciona sem bater no backend.
+
+**Validação**  
+1) Criar 3+ tarefas → digitar trechos diferentes → lista filtra em tempo real.  
+2) Limpar busca → lista volta ao estado original.
+
+**Resultado**  
+Navegação rápida e foco no que importa, sem custo de rede.
+
+---
+
+### 🧹 Ocultar concluídas (toggle visual)
+**Identificação**  
+Tarefas finalizadas “poluíam” a visualização do que ainda falta fazer.
+
+**Solução aplicada**  
+- Checkbox **“Ocultar concluídas”** (filtro local somente na renderização);  
+- Sem alterações de dados no backend; apenas UI.
+
+**Validação**  
+1) Marcar/desmarcar tarefas → alternar a opção → lista reflete imediatamente.  
+2) Combinado com a **busca** → filtros funcionam em conjunto.
+
+**Resultado**  
+Lista mais limpa para execução diária, sem perder histórico.
+
+---
+
+### ✅ Contador de pendentes / total
+**Identificação**  
+Não havia indicador do progresso atual.
+
+**Solução aplicada**  
+- Exibição de **“X pendentes de Y”** ao lado dos filtros;  
+- Atualiza automaticamente a cada CRUD e a cada filtro aplicado.
+
+**Validação**  
+1) Marcar tarefa como concluída → “pendentes” decrementa.  
+2) Criar/excluir → total e pendentes atualizam corretamente.
+
+**Resultado**  
+Feedback imediato de progresso e melhor percepção de carga.
+
+---
+
+### 🗑️ Confirmação de exclusão (modal custom, sem `alert()`)
+**Identificação**  
+Antes havia confirmação via `alert/confirm` nativo, intrusivo e fora do padrão visual. Em versões recentes, a confirmação havia sido removida.
+
+**Solução aplicada**  
+- Implementado **modal de confirmação** (overlay + caixa central com “Cancelar/Excluir”);  
+- Ação só executa no **OK**; **ESC** e clique fora do modal **cancelam**;  
+- Mantém o **tema branco** e a consistência visual do app.
+
+**Validação**  
+1) Clicar “Excluir” → modal pergunta **“Excluir &lt;título&gt;?”**;  
+2) Cancelar → nada acontece; Confirmar → exclusão com toast de sucesso;  
+3) Em erro de rede → toast de erro.
+
+**Resultado**  
+UX mais profissional e previsível, sem usar diálogos bloqueantes do navegador.
+
+---
+
+### 📌 Observações
+- Todas as melhorias são **client-side** e **compatíveis** com o backend atual (nenhuma mudança de API necessária).  
+- Mantida a identidade visual **clara (card branco, botões coloridos)** e os **toasts** no canto **superior direito**, além do **banner de erro** com “Tentar novamente”.
+
+
+
+
+
  
 
 

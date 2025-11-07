@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
@@ -8,6 +9,7 @@
 </head>
 <body>
 
+  <!-- Banner de erro -->
   <div id="errorBanner" style="display:none" class="banner">
     <span id="errorMsg">Não foi possível carregar as tarefas. Verifique se o servidor (porta 3000) está rodando.</span>
     <button id="retryBtn" class="btn-retry">Tentar novamente</button>
@@ -18,12 +20,30 @@
 
     <div class="add-task">
       <input type="text" id="taskInput" placeholder="Digite uma nova tarefa...">
-      <button onclick="addTask()">Adicionar</button>
+      <button id="addBtn">Adicionar</button>
+    </div>
+
+    <div class="filters">
+      <input type="text" id="searchInput" placeholder="Buscar por título..." />
+      <label><input type="checkbox" id="hideDone" /> Ocultar concluídas</label>
+      <span id="counter" class="counter">0 pendentes de 0</span>
     </div>
 
     <div class="task-list">
       <h2>Minhas Tarefas</h2>
       <ul id="tasksList"></ul>
+    </div>
+  </div>
+
+  <!-- Modal de confirmação -->
+  <div id="confirmOverlay" class="overlay" style="display:none">
+    <div class="modal">
+      <h3>Confirmar exclusão</h3>
+      <p id="confirmMessage">Tem certeza que deseja excluir esta tarefa?</p>
+      <div class="modal-actions">
+        <button id="confirmCancel" class="btn btn-secondary">Cancelar</button>
+        <button id="confirmOk" class="btn btn-danger">Excluir</button>
+      </div>
     </div>
   </div>
 
