@@ -95,3 +95,29 @@ button:hover {
 .btn-danger:hover {
     background: #c82333;
 }
+
+
+/* ----- Banner de erro ----- */
+.banner {
+  display: flex; align-items: center; gap: 10px;
+  margin: 12px auto; padding: 12px 14px; max-width: 640px;
+  border-radius: 10px; border: 1px solid #fecaca; background: #fee2e2; color: #7f1d1d;
+}
+.banner .btn-retry {
+  margin-left: auto; padding: 8px 12px; border: 0; border-radius: 8px; cursor: pointer;
+  background: #ef4444; color: #fff; font-weight: 600;
+}
+.banner .btn-retry:hover { background: #dc2626; }
+
+/* ----- Toasts ----- */
+#toastRoot { position: fixed; right: 20px; top: 20px; z-index: 9999; display: grid; gap: 10px; }
+.toast {
+  padding: 10px 14px; border-radius: 10px; color: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.2);
+  background: #333; opacity: .98; transform: translateY(8px); animation: toast-in .22s ease-out forwards;
+}
+.toast.success { background: #16a34a; }  /* verde */
+.toast.error   { background: #dc2626; }  /* vermelho */
+@keyframes toast-in { to { transform: translateY(0) } }
+
+/* opcional: riscar concluídas */
+.task-item.completed .task-text { text-decoration: line-through; opacity: .7; }

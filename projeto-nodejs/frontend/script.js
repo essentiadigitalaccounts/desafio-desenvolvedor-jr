@@ -1,104 +1,132 @@
-const API_URL = 'http://localhost:3000/api';
+// ===== Config/refs =====
+const API_BASE = 'http://localhost:3000';
+const tasksListEl = document.getElementById('tasksList');
+const errorBanner = document.getElementById('errorBanner');
+const errorMsg    = document.getElementById('errorMsg');
+const retryBtn    = document.getElementById('retryBtn');
+const toastRoot   = document.getElementById('toastRoot');
 
-document.addEventListener('DOMContentLoaded', loadTasks);
+// ===== UI helpers =====
+function toast(message, type = 'success', ms = 3000) {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = message;
+  toastRoot.appendChild(el);
+  setTimeout(() => el.remove(), ms);
+}
+function showErrorBanner(msg) { if (msg) errorMsg.textContent = msg; errorBanner.style.display = 'flex'; }
+function hideErrorBanner() { errorBanner.style.display = 'none'; }
 
-document.getElementById('taskInput').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') {
-        addTask();
-    }
-});
+// ===== API wrapper =====
+async function apiFetch(path, options = {}) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    ...options
+  });
+  if (!res.ok) {
+    let detail = '';
+    try { const j = await res.json(); detail = j?.error ? ` (${j.error})` : ''; } catch {}
+    throw new Error(`HTTP ${res.status}${detail}`);
+  }
+  try { return await res.json(); } catch { return null; }
+}
+const API = {
+  list:   () => apiFetch('/api/tasks'),
+  create: (title) => apiFetch('/api/tasks', { method: 'POST', body: JSON.stringify({ title }) }),
+  update: (id, completed) => apiFetch(`/api/tasks/${id}`, { method: 'PUT', body: JSON.stringify({ completed }) }),
+  remove: (id) => apiFetch(`/api/tasks/${id}`, { method: 'DELETE' })
+};
 
+// ===== Render =====
+function renderTasks(tasks) {
+  tasksListEl.innerHTML = '';
+  if (!tasks || !tasks.length) {
+    tasksListEl.innerHTML = '<li style="opacity:.7">Nenhuma tarefa</li>';
+    return;
+  }
+
+  tasks.forEach(task => {
+    const li = document.createElement('li');
+    li.className = `task-item${task.completed ? ' completed' : ''}`;
+    li.style.display = 'flex';
+    li.style.alignItems = 'center';
+    li.style.gap = '8px';
+    li.style.margin = '6px 0';
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = !!task.completed;
+    cb.addEventListener('change', async () => {
+      const prev = cb.checked;
+      try {
+        await API.update(task.id, cb.checked);
+        li.classList.toggle('completed', cb.checked);
+        toast('Tarefa atualizada');
+      } catch {
+        cb.checked = !prev; // desfaz em caso de erro
+        toast('Erro ao atualizar tarefa', 'error');
+      }
+    });
+
+    const span = document.createElement('span');
+    span.className = 'task-text';
+    span.textContent = task.title;
+
+    const actions = document.createElement('div');
+    actions.className = 'task-actions';
+
+    const delBtn = document.createElement('button');
+    delBtn.textContent = 'Excluir';
+    delBtn.style.cssText = 'background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:8px;cursor:pointer;';
+    delBtn.addEventListener('click', async () => {
+      try {
+        await API.remove(task.id);
+        li.remove();
+        toast('Tarefa removida');
+      } catch {
+        toast('Erro ao remover tarefa', 'error');
+      }
+    });
+
+    actions.appendChild(delBtn);
+    li.append(cb, span, actions);
+    tasksListEl.appendChild(li);
+  });
+}
+
+// ===== Fluxos =====
 async function loadTasks() {
-    try {
-        const response = await fetch(`${API_URL}/tasks`);
-        const tasks = await response.json();
-        displayTasks(tasks);
-    } catch (error) {
-        console.error('Erro ao carregar tarefas:', error);
-        alert('Erro ao carregar tarefas. Verifique se o servidor está rodando.');
-    }
+  try {
+    hideErrorBanner();
+    tasksListEl.innerHTML = '<li style="opacity:.7">Carregando…</li>';
+    const tasks = await API.list();
+    renderTasks(tasks || []);
+  } catch (e) {
+    tasksListEl.innerHTML = '';
+    showErrorBanner('Erro ao carregar tarefas. Verifique se o backend (porta 3000) está rodando.');
+    toast('Falha ao carregar tarefas', 'error', 2200);
+  }
 }
 
 async function addTask() {
-    const taskInput = document.getElementById('taskInput');
-    const title = taskInput.value.trim();
-    
-    if (!title) {
-        alert('Digite uma tarefa!');
-        return;
-    }
-    
-    try {
-        const response = await fetch(`${API_URL}/tasks`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ title })
-        });
-        
-        if (response.ok) {
-            taskInput.value = '';
-            loadTasks();
-        }
-    } catch (error) {
-        alert('Erro ao adicionar tarefa');
-    }
+  const input = document.getElementById('taskInput');
+  const title = (input.value || '').trim();
+  if (!title) { toast('Digite um título', 'error'); return; }
+  try {
+    await API.create(title);
+    input.value = '';
+    toast('Tarefa criada');
+    await loadTasks();
+  } catch {
+    toast('Erro ao criar tarefa', 'error');
+  }
 }
 
-async function toggleTask(id, completed) {
-    try {
-        const response = await fetch(`${API_URL}/tasks/${id}`, {
-            method: 'PUT',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ completed: !completed })
-        });
-        
-        if (response.ok) {
-            loadTasks();
-        }
-    } catch (error) {
-        alert('Erro ao atualizar tarefa');
-    }
-}
+// manter global por causa do onclick do HTML
+window.addTask = addTask;
 
-async function deleteTask(id) {
-    if (!confirm('Excluir esta tarefa?')) return;
-    
-    try {
-        const response = await fetch(`${API_URL}/tasks/${id}`, {
-            method: 'DELETE'
-        });
-        
-        if (response.ok) {
-            loadTasks();
-        }
-    } catch (error) {
-        alert('Erro ao excluir tarefa');
-    }
-}
+// retry do banner
+retryBtn?.addEventListener('click', loadTasks);
 
-function displayTasks(tasks) {
-    const tasksList = document.getElementById('tasksList');
-    
-    if (tasks.length === 0) {
-        tasksList.innerHTML = '<li style="text-align: center; color: #666;">Nenhuma tarefa</li>';
-        return;
-    }
-    
-    tasksList.innerHTML = tasks.map(task => `
-        <li class="task-item ${task.completed ? 'completed' : ''}">
-            <input type="checkbox" 
-                   ${task.completed ? 'checked' : ''} 
-                   onchange="toggleTask(${task.id}, ${task.completed})">
-            <span class="task-text">${task.title}</span>
-            <div class="task-actions">
-                <button class="btn-danger btn-small" onclick="deleteTask(${task.id})">
-                    Excluir
-                </button>
-            </div>
-        </li>
-    `).join('');
-}
+// inicialização
+document.addEventListener('DOMContentLoaded', loadTasks);
