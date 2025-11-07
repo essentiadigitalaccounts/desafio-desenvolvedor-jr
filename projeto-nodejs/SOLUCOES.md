@@ -111,7 +111,35 @@ Durante a investigação, percebeu-se também que o backend **não exibia logs d
 
 Adicionados logs de erro nos blocos catch:
 
-### console.error('Erro ao remover tarefa:', error);
+ ***console.error('Erro ao remover tarefa:', error);***
+
+
+## 🐛 BUG 6 — PUT /api/tasks/:id não atualiza tarefa (404/400/500)
+## 🐛 BUG 6 — PUT /api/tasks/:id não atualiza tarefa (404/400/500)
+
+### Identificação
+No Postman, ao chamar `PUT /api/tasks/:id`:
+- Sem body → retorno inadequado (400/500);
+- Com `{"completed": true}` → retornava 404 (tarefa “não encontrada”) ou falhava em atualizar.
+
+### Causa Raiz
+1) O `id` salvo é **number** (`Date.now()`), mas `req.params.id` chega como **string**, causando falha na comparação e resultando em 404.
+2) O campo `completed` não era **validado/normalizado**, permitindo valores inesperados (ex.: string) e gerando respostas inconsistentes.
+
+### Solução Aplicada
+- Conversão do parâmetro de rota para número (`Number(req.params.id)`) e validação de ID;
+- Normalização de `completed` para boolean, aceitando `true/false`, `"true"/"false"` e `1/0`; resposta 400 quando o body é inválido;
+- Persistência segura do `tasks.json` e retorno da tarefa atualizada.
+
+### Validação
+- `PUT /api/tasks/:id` sem body → **400** com mensagem clara;
+- `PUT /api/tasks/:id` com `{"completed": true}` → **200** e tarefa atualizada corretamente;
+- `GET /api/tasks` confirma o novo estado;
+- Logs no backend registram a requisição e qualquer exceção.
+
+### Resultado
+A rota de atualização passou a funcionar de forma previsível e robusta, com validação de entrada e compatibilidade com diferentes formatos de `completed`, além de correção do 404 causado por diferença de tipos no `id`.
+
  
 
 

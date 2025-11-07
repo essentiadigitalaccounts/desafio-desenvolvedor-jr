@@ -62,33 +62,52 @@ app.post('/api/tasks', (req, res) => {
     return res.status(500).json({ error: 'Erro ao criar tarefa' });
   }
 });
+
 // PUT - Atualizar tarefa
 app.put('/api/tasks/:id', (req, res) => {
   try {
-    const taskId = Number(req.params.id);         // <- converte para número
+    // 1) validação e normalização do id
+    const taskId = Number(req.params.id);
     if (Number.isNaN(taskId)) {
       return res.status(400).json({ error: 'ID inválido' });
     }
 
-    const { completed } = req.body;
-    const data = fs.readFileSync(DATA_FILE, 'utf8');
-    const tasks = JSON.parse(data);
+    // 2) normalização do "completed"
+    const normalizeCompleted = (v) => {
+      if (typeof v === 'boolean') return v;
+      if (v === 1 || v === 0) return Boolean(v);
+      if (typeof v === 'string') {
+        const s = v.trim().toLowerCase();
+        if (s === 'true') return true;
+        if (s === 'false') return false;
+      }
+      return null; // inválido
+    };
 
-    const idx = tasks.findIndex(task => task.id === taskId);  // <- comparação numérica
+    const completedNormalized = normalizeCompleted(req.body?.completed);
+    if (completedNormalized === null) {
+      return res.status(400).json({ error: 'Campo "completed" é obrigatório (boolean, "true"/"false" ou 1/0)' });
+    }
+
+    // 3) leitura, atualização e persistência
+    const data = fs.readFileSync(DATA_FILE, 'utf8');
+    const tasks = JSON.parse(data || '[]');
+
+    const idx = tasks.findIndex(t => t.id === taskId);
     if (idx === -1) {
       return res.status(404).json({ error: 'Tarefa não encontrada' });
     }
 
-    tasks[idx].completed = Boolean(completed);
+    tasks[idx].completed = completedNormalized;
     fs.writeFileSync(DATA_FILE, JSON.stringify(tasks, null, 2));
 
     return res.json(tasks[idx]);
   } catch (error) {
-  console.error('Erro ao atualizar tarefa:', error);
-  return res.status(500).json({ error: 'Erro ao atualizar tarefa' });
-}
-
+    console.error('Erro ao atualizar tarefa:', error);
+    return res.status(500).json({ error: 'Erro ao atualizar tarefa' });
+  }
 });
+
 
 // DELETE - Remover tarefa
 app.delete('/api/tasks/:id', (req, res) => {
