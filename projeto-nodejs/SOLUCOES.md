@@ -140,6 +140,39 @@ No Postman, ao chamar `PUT /api/tasks/:id`:
 ### Resultado
 A rota de atualização passou a funcionar de forma previsível e robusta, com validação de entrada e compatibilidade com diferentes formatos de `completed`, além de correção do 404 causado por diferença de tipos no `id`.
 
+
+## ✨ MELHORIA (Frontend) — Substituição de `alert()` por **toasts** + **banner** com retry
+
+### 🔎 Identificação
+Ao acionar o frontend com o backend offline ou em erros de CRUD, a aplicação utilizava `alert()` bloqueante, interrompendo o fluxo e prejudicando a UX.
+
+### 🧠 Causa Raiz
+Ausência de tratamento visual não-bloqueante e de um wrapper centralizado para erros de rede/HTTP no frontend.
+
+### 🛠️ Solução Aplicada
+- Implementado **sistema de toasts** (sucesso/erro) com HTML + CSS + JS;
+- Criado **banner de erro** com botão **“Tentar novamente”** para falha de conexão com o backend;
+- Adicionado **wrapper de API** (`apiFetch`) que:
+  - unifica headers,
+  - valida `res.ok`,
+  - extrai mensagens (`{ error }`) do backend,
+  - lança erros com contexto (`HTTP 500 (Erro ao criar tarefa)` etc.);
+- Substituídos **todos os `alert()`** por `toast()`/`showErrorBanner()`;
+- Reposicionadas as notificações para o **canto superior direito** (`#toastRoot { top: 20px; right: 20px; }`).
+
+### ✅ Validação
+1. **Backend OFF** → exibe **banner** com instrução e **Retry** (sem `alert`);
+2. **Backend ON** → `GET /api/tasks` carrega lista sem bloqueio;
+3. `POST /api/tasks` → toast **“Tarefa criada”**;
+4. `PUT /api/tasks/:id` (toggle) → toast **“Tarefa atualizada”**; em erro, desfaz o toggle e mostra **toast erro**;
+5. `DELETE /api/tasks/:id` → toast **“Tarefa removida”**;
+6. Todos os fluxos exibem feedback visual **não-intrusivo** e **automático**.
+
+### 🧾 Resultado
+UX mais fluida e profissional: removemos `alert()` intrusivo, padronizamos o tratamento de erros e tornamos o app resiliente quando o backend está indisponível — mantendo consistência com as melhorias já feitas no backend (logs e mensagens claras).
+
+
+
  
 
 
