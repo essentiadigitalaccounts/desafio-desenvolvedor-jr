@@ -11,9 +11,9 @@ app.use(cors());
 app.use(express.json());
 
 
-// if (!fs.existsSync(DATA_FILE)) {
-//     fs.writeFileSync(DATA_FILE, JSON.stringify([]));
-// }
+if (!fs.existsSync(DATA_FILE)) {
+    fs.writeFileSync(DATA_FILE, JSON.stringify([]));
+}
 
 // GET - Listar tarefas
 app.get('/api/tasks', (req, res) => {
@@ -29,7 +29,12 @@ app.get('/api/tasks', (req, res) => {
 // POST - Criar tarefa
 app.post('/api/tasks', (req, res) => {
     try {
-        const { title } = req.body;
+        const { title, dueDate } = req.body;
+        const today = new Date().toISOString().slice(0, 10);
+
+        if (dueDate && dueDate < today) {
+            return res.status(400).json({ error: 'Data da tarefa não pode ser anterior a hoje' });
+        }
         
         if (!title) {
             return res.status(400).json({ error: 'Título é obrigatório' });
@@ -41,6 +46,7 @@ app.post('/api/tasks', (req, res) => {
         const newTask = {
             id: Date.now(),
             title,
+            dueDate: dueDate || null,
             completed: false
         };
         
@@ -56,7 +62,12 @@ app.post('/api/tasks', (req, res) => {
 // PUT - Atualizar tarefa
 app.put('/api/tasks/:id', (req, res) => {
     try {
-        const taskId = req.params.id;
+        const taskId = Number(req.params.id);
+
+        if(!Number.isSafeInteger(taskId)) {
+            return res.status(400).json({ error: 'ID da tarefa inválido' });
+        }
+
         const { completed } = req.body;
         
         const data = fs.readFileSync(DATA_FILE, 'utf8');
@@ -80,8 +91,12 @@ app.put('/api/tasks/:id', (req, res) => {
 // DELETE - Remover tarefa
 app.delete('/api/tasks/:id', (req, res) => {
     try {
-        const taskId = req.params.id;
-        
+        const taskId = Number(req.params.id);
+
+        if(!Number.isSafeInteger(taskId)) {
+            return res.status(400).json({ error: 'ID da tarefa inválido' });
+        }
+
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         const tasks = JSON.parse(data);
         
